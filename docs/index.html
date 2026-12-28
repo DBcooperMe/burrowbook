@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Burrowbook</title>
+<meta name="description" content="A notes app where every note grows into a plant.">
+<meta name="theme-color" content="#231a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tone="light">
+<canvas id="world" aria-label="Your garden. Each plant is a note."></canvas>
+<div id="fallback" hidden>The garden can't be drawn on this Mac, but your notes still work.</div>
+
+<div id="mark2" aria-hidden="true"></div>
+<aside id="shelf" class="panel" aria-label="Notes">
+  <header><h1 id="mark" aria-label="Burrowbook"></h1></header>
+  <button id="new" class="btn main"><span>Plant a note</span><kbd>⌘N</kbd></button>
+  <div class="find"><input id="search" type="search" placeholder="Search" aria-label="Search notes" autocomplete="off" spellcheck="false"></div>
+  <div id="list" role="listbox" aria-label="Notes" tabindex="0"></div>
+  <footer><button id="compostBtn" class="btn flat" aria-pressed="false">Compost <span id="compostN"></span></button><button id="setBtn" class="btn flat" aria-expanded="false" aria-controls="settings">Settings</button></footer>
+</aside>
+
+<main id="page" class="panel" aria-label="Note">
+  <div class="bar" id="tools">
+    <div class="grp" id="fmt" role="toolbar" aria-label="Formatting">
+      <button data-cmd="undo" class="phone">Undo</button><button data-cmd="heading" title="Heading (⌘1)">Heading</button><button data-cmd="list" title="List (⌘2)">List</button><button data-cmd="checklist" title="Checklist (⌘3)">Checklist</button>
+      <button data-cmd="bold" title="Bold (⌘B)" aria-label="Bold"><b>B</b></button><button data-cmd="italic" title="Italic (⌘I)" aria-label="Italic"><i>I</i></button>
+    </div>
+    <div class="grp" id="acts"><button data-cmd="back" id="back" class="phone">Notes</button><button data-cmd="remind" id="remindBtn" aria-expanded="false" aria-controls="remind">Remind</button><button data-cmd="pin" id="pin" aria-pressed="false">Pin</button><button data-cmd="export">Export</button><button data-cmd="delete">Delete</button></div>
+  </div>
+  <div class="bar" id="compostTools" hidden><button data-cmd="back" class="phone">Notes</button><span>This note is in the compost.</span><div class="grp"><button data-cmd="restore">Restore</button><button data-cmd="purge" id="purge">Delete forever</button></div></div>
+  <div id="scroll">
+    <div id="head"><button id="plantBtn" aria-label="Change plant" aria-expanded="false" title="Change plant"><img id="plantImg" alt=""></button><input id="title" placeholder="Untitled" aria-label="Title" autocomplete="off"></div>
+    <div id="body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" spellcheck="true" autocapitalize="sentences"></div>
+  </div>
+  <div id="nudge" role="status" hidden><span id="nudgeT"></span><button id="nudgeY" class="btn gold">Remind me</button><button id="nudgeN" class="btn flat">No</button></div>
+  <div id="status"><span id="count"></span><span id="when"></span></div>
+</main>
+
+<div id="picker" class="pop" hidden role="dialog" aria-label="Choose a plant"></div>
+<div id="remind" class="pop" hidden role="dialog" aria-label="Reminders">
+  <div id="remList"></div>
+  <label class="fld"><span>Remind me about</span><input id="remText" autocomplete="off"></label>
+  <label class="fld"><span>When</span><input id="remAt" type="datetime-local"></label>
+  <label class="fld"><span>Repeat</span><select id="remEvery"><option value="">Just once</option><option value="day">Every day</option><option value="week">Every week</option><option value="month">Every month</option><option value="year">Every year</option></select></label>
+  <button id="remAdd" class="btn gold wide">Set reminder</button>
+</div>
+<div id="privacy" class="pop" hidden role="dialog" aria-label="Privacy">
+  <h2>Privacy</h2>
+  <p>Your notes and reminders are saved only on this device. Burrowbook has no account, no ads and no tracking, and it never sends your notes to anyone.</p>
+  <p>Reminders are made on the device too. If you turn them on, your note’s words can show in a notification, also on a locked screen, depending on your device settings.</p>
+  <p class="droidOnly">If Android backup is on, Android can keep a copy in your own Google account. You control that in Android settings.</p>
+  <button id="privX" class="btn gold wide">Got it</button>
+</div>
+<div id="settings" class="pop" hidden role="dialog" aria-label="Settings">
+  <label class="row"><span>Sound effects</span><input type="range" id="vSfx" min="0" max="100"></label>
+  <label class="row"><span>Music and nature</span><input type="range" id="vMus" min="0" max="100"></label>
+  <div class="row col"><span id="todL">Time of day</span><div class="seg" id="tod" role="radiogroup" aria-labelledby="todL"></div></div>
+  <div id="notifySet">
+    <div class="row col"><span id="notifyL">Notifications</span><button id="notifyBtn" class="btn gold wide"></button><button id="exactBtn" class="btn flat wide" hidden>Allow exact reminder times</button></div>
+    <label class="row"><span>Daily nudge</span><span class="pair"><input type="time" id="nudgeAt" aria-label="Daily nudge time"><input type="checkbox" id="nudgeOn"></span></label>
+    <div class="row col"><span id="memL">Jokes in</span><div class="seg" id="mem" role="radiogroup" aria-labelledby="memL"></div></div>
+  </div>
+  <button class="btn flat wide" id="privBtn">Privacy</button>
+  <button class="btn flat wide" data-cmd="folder" id="folderBtn">Show notes file in Finder</button>
+</div>
+<button id="look" class="btn" title="Look around (⌘\)" aria-pressed="false">Look around</button>
+<div id="tip" hidden></div><div id="say" role="status" hidden></div>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<script src="gl.js"></script><script src="models.js"></script><script src="world.js"></script><script src="audio.js"></script><script src="remind.js"></script><script src="editor.js"></script><script src="shell.js"></script><script src="app.js"></script>
+</body>
+</html>
